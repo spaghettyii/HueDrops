@@ -2,7 +2,7 @@
 // TODO - Explains development process
 //
 
-Development Steps:
+Development Steps (Table of Contents):
 1. Understand the rules + game state
     - Listed out in rules.txt finished 7.12 PM
 2. Representation the game state/rules
@@ -11,3 +11,13 @@ Development Steps:
 5. See if it works on small cases
 6. Think about DP approach
 7. Take a level from the game and try solving using DP approach
+
+
+2. Representation of Game State/Rules
+    a) Board state (no special drops)
+        a.i)   Main representation
+        a.ii)  Printing out state so I can check/confirm
+    b) Making a move in the board
+    c) Main game loop
+    d) Point system
+    e) Special drops

@@ -29,7 +29,8 @@ Rules:
  - Repeat moves (setting blob to same color twice) is allowed
  - Points system:
     - At each move, a single blob assimilated is worth 100 points
-    - Points are doubled if 5 or more blobs are assimilated at once
+    - x2 points if 5 or more blobs are assimilated at once
+    - x5 points if 10 or more blobs assimilated at once
     - Winning automatically gives 1000 bonus points
     - Each move not used gives addition 100 bonus points
         (so finish in move 23 => 25 - 23 = 200 bonus points)
