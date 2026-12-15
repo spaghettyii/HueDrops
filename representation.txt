@@ -4,6 +4,7 @@
 
 Things to represent:
  - Board state:
+    - Width and Height of board
     - Location of drops
     - Color of drops
     - Set of drops being controlled
