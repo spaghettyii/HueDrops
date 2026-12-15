@@ -4,14 +4,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-typedef enum {BLANK, RED, BLUE, CYAN, GREEN, YELLOW, PURPLE} color_t;
-typedef enum {EMPTY, NORMAL, LOCK, KEY, SHUFFLE} dropType_t;
-
-typedef struct drop {
-    color_t color;
-    dropType_t dropType;
-    bool controlled;
-} drop_t;
+#define MAXMOVES 10
 
 typedef struct game {
     short moveNumber;

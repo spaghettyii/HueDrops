@@ -18,6 +18,7 @@ Development Steps (Table of Contents):
         a.i)   Main representation
         a.ii)  Printing out state so I can check/confirm
     b) Making a move in the board
+        b.i)   Move representation
     c) Main game loop
     d) Point system
     e) Randomization of colors in game

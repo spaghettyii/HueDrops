@@ -8,6 +8,12 @@
 #define MAXHEIGHT 16
 #define MAXWIDTH 16
 
+typedef struct drop {
+    color_t color;
+    dropType_t dropType;
+    bool controlled;
+} drop_t;
+
 typedef struct board {
     // initial metadata
     short w, h;

@@ -24,14 +24,117 @@ void usage()
     return;
 }
 
+void initGame(gameState_t *game)
+{
+    game->moveNumber = 0;
+    game->score = 0;
+    return;
+}
+
+// O(WH) checking every value
+void setControlledColor(color_t color, board_t *board)
+{
+    for (int i = 0; i < board->h; i++) {
+        for (int j = 0; j < board->w; j++) {
+            if (board->drops[i][j].controlled)
+                board->drops[i][j].color = color;
+        }
+    }
+    return;
+}
+
+// returns # of new things in set
+int getNextControlledSet(color_t color, board_t *board)
+{
+    int newCount = 0;
+    // Note: this traversal allows for left->right + up->down grouping in one go
+    //       but doesn't allow for other way grouping in one go, forcing this algorithm
+    //       to run multiple times until newCount = 0;
+    for (int i = 0; i < board->h; i++) {
+        for (int j = 0; j < board->w; j++) {
+            if (board->drops[i][j].color == color           // equal color
+             && !(board->drops[i][j].controlled)            // not controlled
+             && (((j != 0) && board->drops[i][j-1].controlled)           // left
+              || ((j != board->w - 1) && board->drops[i][j+1].controlled) // right
+              || ((i != 0) && board->drops[i-1][j].controlled)           // up
+              || ((i != board->h - 1) && board->drops[i+1][j].controlled))) // down
+            {
+                // add this jawn to the control set
+                board->drops[i][j].controlled = true;
+                newCount++;
+            }
+        }
+    }
+
+    return newCount;
+}
+
+// makeMove - Calculates resulting state from a move from initial state
+//
+// @param[in] color - Color move
+// @param[out] board - board state after move
+// @param[out] game - game state after move
+//
+void makeMove(color_t color, board_t *board, gameState_t *game)
+{
+    // set all current controlled to color
+    setControlledColor(color, board);
+    // calculate set of next controlled by:
+    //  1. running BFS
+    //  2. doing a frontier calcualtion algorithm
+    //  3. smth else idk
+    int newCount = 0;
+    int totalCount = 0;
+    while ((newCount = getNextControlledSet(color, board)) != 0) {
+        printf("newCount %d\n", newCount);
+        totalCount += newCount;
+    }
+
+    // Update game stats
+    game->moveNumber++;
+    game->score += totalCount * 100;
+    return;
+}
+
+void normalMode(board_t *board)
+{
+    gameState_t game;
+    initGame(&game);
+
+    while (true) {
+        printBoard(board);
+        printf("What move do you play? (one of r, g, b, y, c, p)\n");
+
+        char input;
+        scanf("%c", &input);
+
+        color_t move = char2color(input);
+        if (move != BLANK) {
+            makeMove(move, board, &game);
+        }
+        if (game.moveNumber == MAXMOVES) {
+            break;
+        }
+    }
+
+    printf("Final score is: %d\n", game.score);
+    return;
+}
+
 int main(int argc, char **argv)
 {
     char op;
     char *boardfile;
-    while ((op = getopt(argc, argv, "t:")) != -1) {
+    int mode = 0; // mode 1 == I solve, mode 2 == Computah
+    board_t board;
+
+    while ((op = getopt(argc, argv, "t:m:")) != -1) {
         switch (op) {
         case 't':
             boardfile = optarg;
+            break;
+        case 'm':
+            mode = strtol(optarg, NULL, 10);
             break;
         case '?':
         default:
@@ -46,15 +149,17 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    board_t board;
-    // parseBoard(boardf, &board) returns filled in board struct
     int parseResult = parseBoard(boardf, &board);
     if (parseResult != 0) {
         fprintf(stderr, "huedrops: parseBoard error\n");
         return 1;
     }
-    // printBoard() prints out board
-    printBoard(&board);
+
+    if (mode == 1) {
+        normalMode(&board);
+    } else if (mode == 2) {
+        // computerMode();
+    }
 
     fclose(boardf);
     return 0;
