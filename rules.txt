@@ -1,0 +1,35 @@
+//
+// rules.txt - Hue Drops Rules/Game state
+//
+
+This document serves to explain the rules and game state of Hue Drops.
+
+Game state:
+ - The board is a grid of hue drops that can have the color red, blue, cyan,
+   green, purple, and yellow.
+ - The board does not need to be a full grid and can have holes / different
+   geometry to make the game harder
+ - The player controls the color of a blob (that first start out as a multi-color
+   drop on the top left corner). Each move, the player can turn the color of that
+   blob into one of the 6 colors (repeat moves is allowed)
+ - When this blob turns into a color that is equal to a drop that is adjacent,
+   the same-colored adjacent drops assimilate into the blob that the player
+   controls.
+ - The goal of the game is for the user to turn every drop in the bord into the
+   target color
+ - There is also three special blobs each game.
+    - Locked blob: This blob is grayed out (we don't know the color of it) until
+                   the key blob is assimilated
+    - Key blob: The key blob is unlocks the locked blob when assimilated
+    - Reshuffle blob: This blob grabs all of the remaining blob colors and
+                      reshuffles them into a random order
+
+Rules:
+ - 25 moves total allowed
+ - Repeat moves (setting blob to same color twice) is allowed
+ - Points system:
+    - At each move, a single blob assimilated is worth 100 points
+    - Points are doubled if 5 or more blobs are assimilated at once
+    - Winning automatically gives 1000 bonus points
+    - Each move not used gives addition 100 bonus points
+        (so finish in move 23 => 25 - 23 = 200 bonus points)
