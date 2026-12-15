@@ -20,4 +20,5 @@ Development Steps (Table of Contents):
     b) Making a move in the board
     c) Main game loop
     d) Point system
-    e) Special drops
+    e) Randomization of colors in game
+    f) Special drops

@@ -6,8 +6,14 @@ all: huedrops
 huedrops: huedrops.o
 	$(CC) $(CFLAGS) -o huedrops huedrops.o
 
-huedrops.o: huedrops.h huedrops.c
+huedrops.o: board.h huedrops.h huedrops.c
 	$(CC) $(CFLAGS) -c huedrops.c
+
+board.o: utils.o board.h
+	$(CC) $(CFLAGS) -c board.h
+
+utils.o: utils.h
+	$(CC) $(CFLAGS) -c utils.h
 
 .PHONY: clean
 clean:

@@ -1,0 +1,96 @@
+#ifndef BOARD_H
+#define BOARD_H
+
+#include <stdio.h>
+
+#include "utils.h"
+
+#define MAXHEIGHT 16
+#define MAXWIDTH 16
+
+typedef struct board {
+    // initial metadata
+    short w, h;
+    short startX, startY;
+
+    // actual iterating data
+    drop_t drops[MAXHEIGHT][MAXWIDTH]; // 2D array of drops
+} board_t;
+
+// Reads from boardfd and fills in board state to board
+// return -1 upon error
+//
+// Things that need to be parsed:
+//  int width, height
+//  User (x, y) drop
+//  board (x, y) values (currently not randomized)
+int parseBoard(FILE *boardf, board_t *board)
+{
+    char *line = NULL;
+    size_t n = 0; // some value that getline needs
+    short len = 0;
+
+    if ((len = getline(&line, &n, boardf)) == -1) {
+        fprintf(stderr, "either file empty or getline error\n");
+        return 1;
+    }
+
+    // getting metadata
+    // first line should be <width>, <height>, (<startX>, <startY>)
+    sscanf(line, "%hd, %hd, (%hd, %hd)\n", &(board->w), &(board->h), &(board->startX),
+            &(board->startY));
+
+    // scanning full board
+    for (int i = 0; i < board->h; i++) {
+        if ((len = getline(&line, &n, boardf)) == -1) {
+            fprintf(stderr, "either file empty or getline error\n");
+            return 1;
+        }
+        if (len != (board->w + 1)) { // including the "\n" character
+            fprintf(stderr, "Line %d in file wrong size %hd."
+                    "Should be %d\n", i, len, board->w);
+            return 1;
+        }
+
+        // getting type and color for each drop
+        for (int j = 0; j < board->w; j++) {
+            color_t dropColor = char2color(line[j]);
+            board->drops[i][j].color = dropColor;
+
+            if (dropColor == BLANK) {
+                // Note: User color should also be blank in the start
+                board->drops[i][j].dropType = EMPTY;
+            } else {
+                board->drops[i][j].dropType = NORMAL;
+            }
+
+            board->drops[i][j].controlled = false;
+        }
+    }
+
+    // starting user drop
+    // user drop looks like '/' in (startX, startY) position, this is normal
+    // but color should be set on move 1
+    board->drops[board->startY][board->startX].controlled = true;
+    board->drops[board->startY][board->startX].dropType = NORMAL;
+
+    // TODO: set special drop types here
+    // (LockX, LockY), (KeyX, KeyY), (ShuffleX, ShuffleY)
+
+    return 0;
+}
+
+// prints board out
+void printBoard(board_t *board)
+{
+    for (int i = 0; i < board->w; i++)
+    {
+        for (int j = 0; j < board->h; j++)
+        {
+            printf("%c", color2char(board->drops[i][j].color));
+        }
+        printf("\n");
+    }
+}
+
+#endif
