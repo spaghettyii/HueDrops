@@ -15,7 +15,7 @@ Game state:
  - When this blob turns into a color that is equal to a drop that is adjacent,
    the same-colored adjacent drops assimilate into the blob that the player
    controls.
- - The goal of the game is for the user to turn every drop in the bord into the
+ - The goal of the game is for the user to turn every drop in the board into the
    target color
  - There is also three special blobs each game.
     - Locked blob: This blob is grayed out (we don't know the color of it) until

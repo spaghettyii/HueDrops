@@ -1,0 +1,47 @@
+//
+// representation.txt - Representing Game State/Playing the Game
+//
+
+Things to represent:
+ - Board state:
+    - Location of drops
+    - Color of drops
+    - Set of drops being controlled
+    - State of locked drop
+ - Game state
+    - Move number
+    - Points
+    - Set of colors that are still on the board
+ - Level:
+    - Initial state of drops (randomized)
+    - Adjacency graph of drops
+
+Location of drops: (input to program as .lvl files)
+ - Set of (x,y) coordinates
+    - (0,0) is top left of grid
+    - User may not start on top left of grid due to board geometry btw
+    - User start coordinate (x, y)
+
+Color of drops:
+ -  enum
+
+Set of drops being controlled:
+ - Different implementations:
+    1. Binary 2D array (true if controlled)
+        - Inclusion logic ==> set to true
+    2. Set of (x,y) values
+        - Set inclusion logic
+    3. Set of frontier (x,y) values
+        - Set drop logic
+
+Game state:
+ - Global loop that updates
+
+Main logic:
+ - Initialize board
+ - Play game
+    - Needs to detect if the target color is unreachable
+ - After move 25, check if all target color
+    - If not, fail :(, start again
+    - If yes, win!
+ - Points calculation & report

@@ -6,7 +6,8 @@ Development Steps:
 1. Understand the rules + game state
     - Listed out in rules.txt finished 7.12 PM
 2. Representation the game state/rules
-3. Implement brute force approach
-4. See if it works on small cases
-5. Think about DP approach
-6. Take a level from the game and try solving using DP approach
+3. Implement game so I can play manually first
+4. Implement brute force approach
+5. See if it works on small cases
+6. Think about DP approach
+7. Take a level from the game and try solving using DP approach
