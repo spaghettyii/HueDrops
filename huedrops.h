@@ -6,10 +6,13 @@
 
 #define MAXMOVES 10
 #define DEFAULT_SEED 67
+#define COLORS_NUM 6
 
 typedef struct game {
-    short moveNumber;
+    int colorCount[COLORS_NUM]; // color set
     int score;
+    short moveNumber;
+    char targetColor;
 } gameState_t;
 
 #endif

@@ -15,9 +15,10 @@ typedef struct drop {
 } drop_t;
 
 typedef struct board {
-    // initial metadata
+    // metadata
     short w, h;
     short startX, startY;
+    int dropCount;
 
     // actual iterating data
     drop_t drops[MAXHEIGHT][MAXWIDTH]; // 2D array of drops
@@ -46,6 +47,7 @@ int parseBoard(FILE *boardf, board_t *board)
     sscanf(line, "%hd, %hd, (%hd, %hd)\n", &(board->w), &(board->h), &(board->startX),
             &(board->startY));
 
+    int dropCount = 0;
     // scanning full board
     for (int i = 0; i < board->h; i++) {
         if ((len = getline(&line, &n, boardf)) == -1) {
@@ -62,7 +64,7 @@ int parseBoard(FILE *boardf, board_t *board)
         for (int j = 0; j < board->w; j++) {
             color_t dropColor = char2color(line[j]);
             if (dropColor == RANDOM) {
-                board->drops[i][j].color = (color_t)(rand() % 6 + 1); // TODO change this 6 to macro
+                board->drops[i][j].color = (color_t)(rand() % COLORS_NUM + 1);
                 printf("board has random in [%d][%d]\n", i, j);
             } else {
                 board->drops[i][j].color = dropColor;
@@ -73,6 +75,7 @@ int parseBoard(FILE *boardf, board_t *board)
                 board->drops[i][j].dropType = EMPTY;
             } else {
                 board->drops[i][j].dropType = NORMAL;
+                dropCount++;
             }
 
             board->drops[i][j].controlled = false;
@@ -84,6 +87,8 @@ int parseBoard(FILE *boardf, board_t *board)
     // but color should be set on move 1
     board->drops[board->startY][board->startX].controlled = true;
     board->drops[board->startY][board->startX].dropType = NORMAL;
+    dropCount++; // user drop doesn't get counted
+    board->dropCount = dropCount;
 
     // TODO: set special drop types here
     // (LockX, LockY), (KeyX, KeyY), (ShuffleX, ShuffleY)

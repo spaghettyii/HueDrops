@@ -9,8 +9,9 @@ Development Steps (Table of Contents):
 3. Implement game so I can play manually first
 4. Implement brute force approach
 5. See if it works on small cases
-6. Think about DP approach
-7. Take a level from the game and try solving using DP approach
+6. Special Drops
+7. Think about DP approach
+8. Take a level from the game and try solving using DP approach
 
 
 2. Representation of Game State/Rules
@@ -22,4 +23,9 @@ Development Steps (Table of Contents):
     c) Main game loop
     d) Point system
     e) Randomization of colors in game
-    f) Special drops
+    f) Special drops (pushed to step 6)
+
+3. Proper termination of game:
+    a) Making sure game terminate when I win
+        a.i) Checking if all the values in the color set contains target color
+    b) Make sure when the board parsing happens, the color count is set in the start

@@ -1,4 +1,4 @@
-//
+//a
 // huedrops.c - Core logic that runs hue drops
 //
 // Interact with: huedrops -t <boardfile.lvl>
@@ -32,19 +32,26 @@ void initGame(gameState_t *game)
 {
     game->moveNumber = 0;
     game->score = 0;
+    game->targetColor = color2char((color_t)(rand() % COLORS_NUM + 1));
+    for (int i = 0; i < COLORS_NUM; i++) {
+        game->colorCount[i] = 0;
+    }
     return;
 }
 
 // O(WH) checking every value
-void setControlledColor(color_t color, board_t *board)
+int setControlledColor(color_t color, board_t *board)
 {
+    int controlCount = 0;
     for (int i = 0; i < board->h; i++) {
         for (int j = 0; j < board->w; j++) {
-            if (board->drops[i][j].controlled)
+            if (board->drops[i][j].controlled) {
                 board->drops[i][j].color = color;
+                controlCount++;
+            }
         }
     }
-    return;
+    return controlCount;
 }
 
 // returns # of new things in set
@@ -82,27 +89,32 @@ int getNextControlledSet(color_t color, board_t *board)
 void makeMove(color_t color, board_t *board, gameState_t *game)
 {
     // set all current controlled to color
-    setControlledColor(color, board);
+    color_t prevColor = board->drops[board->startX][board->startY].color;
+    int controlCount = setControlledColor(color, board);
     // calculate set of next controlled by:
     //  1. running BFS
     //  2. doing a frontier calcualtion algorithm
     //  3. smth else idk
     int newCount = 0;
-    int totalCount = 0;
+    int totalNewCount = 0;
     while ((newCount = getNextControlledSet(color, board)) != 0) {
         printf("newCount %d\n", newCount);
-        totalCount += newCount;
+        totalNewCount += newCount;
     }
 
     // Update game stats
     game->moveNumber++;
-    if (newCount < 5) {
-        game->score += totalCount * 100;
-    } else if (newCount < 10) {
-        game->score += totalCount * 200;
-    } else if (newCount >= 10) {
-        game->score += totalCount * 500;
+
+    if (totalNewCount < 5) {
+        game->score += totalNewCount * 100;
+    } else if (totalNewCount < 10) {
+        game->score += totalNewCount * 200;
+    } else if (totalNewCount >= 10) {
+        game->score += totalNewCount * 500;
     }
+
+    game->colorCount[prevColor] -= controlCount;
+    game->colorCount[color] += controlCount + totalNewCount;
     return;
 }
 
@@ -111,23 +123,47 @@ void normalMode(board_t *board)
     gameState_t game;
     initGame(&game);
 
+    char targetColor = game.targetColor;
+    int targetColorIndex = ((int)char2color(targetColor)) - 1; // 0 ~ 5
     while (true) {
         printBoard(board);
         printf("What move do you play? (one of r, g, b, y, c, p)\n");
+        printf("Target: %c\n", targetColor);
+        printf("Move %d: ", game.moveNumber + 1);
 
         char input;
-        scanf(" %c", &input);
+        scanf(" %c", &input); // space needed for buffer management
 
+        // make move
         color_t move = char2color(input);
-        if (move != BLANK) {
+        if (move != BLANK && move != RANDOM) {
             makeMove(move, board, &game);
         }
-        if (game.moveNumber == MAXMOVES) {
+
+        // check for end conditions
+        if (game.colorCount[targetColorIndex] == board->dropCount) { // win!
+            printf("You win!\n");
+            break;
+        }
+        if (game.moveNumber == MAXMOVES || game.colorCount[targetColorIndex] == 0) { // fail/impossible to win
+            printf("You lose :(\n");
             break;
         }
     }
 
     printf("Final score is: %d\n", game.score);
+    return;
+}
+
+void computerMode(board_t *board)
+{
+    // how does a computer check for moves? Stack of moves?
+    // Should be a recursive loop for every move number with early termination
+    // I'm making a stack interface
+    for (color_t currMove = RED; currMove <= PURPLE; currMove++) {
+        // Do I make a copy of the board? thats kinda very expensive // I may need an undo move
+    }
+    (void)board;
     return;
 }
 
@@ -177,7 +213,7 @@ int main(int argc, char **argv)
     if (mode == 1) {
         normalMode(&board);
     } else if (mode == 2) {
-        // computerMode();
+        computerMode(&board);
     }
 
     fclose(boardf);

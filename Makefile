@@ -15,6 +15,9 @@ board.o: utils.o board.h
 utils.o: utils.h
 	$(CC) $(CFLAGS) -c utils.h
 
+stack.o: stack.h utils.o huedrops.o
+	$(CC) $(CFLAGS) -c stack.h
+
 .PHONY: clean
 clean:
 	rm -f *.o huedrops
