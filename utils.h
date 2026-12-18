@@ -3,7 +3,8 @@
 
 #include <stdio.h>
 
-typedef enum {BLANK, RED, BLUE, CYAN, GREEN, YELLOW, PURPLE} color_t;
+// RANDOM used when parsing board
+typedef enum {BLANK=0, RED=1, BLUE=2, CYAN=3, GREEN=4, YELLOW=5, PURPLE=6, RANDOM=7} color_t;
 typedef enum {EMPTY, NORMAL, LOCK, KEY, SHUFFLE} dropType_t;
 
 color_t char2color (char c) {
@@ -15,6 +16,7 @@ color_t char2color (char c) {
     case 'y': return YELLOW; break;
     case 'p': return PURPLE; break;
     case '/': return BLANK; break;
+    case 'l': return RANDOM; break;
     default: fprintf(stderr, "invalid char for color received: %c\n", c); return BLANK; break;
     }
 }
@@ -28,6 +30,7 @@ char color2char (color_t c) {
     case YELLOW: return 'y'; break;
     case PURPLE: return 'p'; break;
     case BLANK: return '/'; break;
+    case RANDOM: return 'l'; break;
     default: return '?'; break;
     }
 }

@@ -6,7 +6,7 @@
 // and print out what the board looks like
 
 #include <stdio.h>
-#include <stdlib.h>
+#include <stdlib.h> // rand
 #include <getopt.h>
 #include <unistd.h> // getopt
 #include <fcntl.h>  // open
@@ -19,8 +19,12 @@
 
 void usage()
 {
-    printf("huedrops -t <boardfile.lvl>\n"
-           "Reads and prints out a board from file.");
+    printf("huedrops -t <boardfile.lvl> -m <mode> -s <seed>\n"
+           "Brief - Reads and prints out a board from file.\n"
+           "Options:\n"
+           "    -t : path to tracefile\n"
+           "    -m : 1 for normal play, 2 for engine play\n"
+           "    -s : seed for the random boards\n");
     return;
 }
 
@@ -92,7 +96,13 @@ void makeMove(color_t color, board_t *board, gameState_t *game)
 
     // Update game stats
     game->moveNumber++;
-    game->score += totalCount * 100;
+    if (newCount < 5) {
+        game->score += totalCount * 100;
+    } else if (newCount < 10) {
+        game->score += totalCount * 200;
+    } else if (newCount >= 10) {
+        game->score += totalCount * 500;
+    }
     return;
 }
 
@@ -106,7 +116,7 @@ void normalMode(board_t *board)
         printf("What move do you play? (one of r, g, b, y, c, p)\n");
 
         char input;
-        scanf("%c", &input);
+        scanf(" %c", &input);
 
         color_t move = char2color(input);
         if (move != BLANK) {
@@ -127,14 +137,22 @@ int main(int argc, char **argv)
     char *boardfile;
     int mode = 0; // mode 1 == I solve, mode 2 == Computah
     board_t board;
+    short seed = DEFAULT_SEED;
 
-    while ((op = getopt(argc, argv, "t:m:")) != -1) {
+    while ((op = getopt(argc, argv, "t:m:s:")) != -1) {
         switch (op) {
         case 't':
             boardfile = optarg;
             break;
         case 'm':
             mode = strtol(optarg, NULL, 10);
+            if (mode != 1 && mode != 2) {
+                usage();
+                return 0;
+            }
+            break;
+        case 's':
+            seed = (short)strtol(optarg, NULL, 10);
             break;
         case '?':
         default:
@@ -149,6 +167,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    srand(seed);
     int parseResult = parseBoard(boardf, &board);
     if (parseResult != 0) {
         fprintf(stderr, "huedrops: parseBoard error\n");

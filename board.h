@@ -61,7 +61,12 @@ int parseBoard(FILE *boardf, board_t *board)
         // getting type and color for each drop
         for (int j = 0; j < board->w; j++) {
             color_t dropColor = char2color(line[j]);
-            board->drops[i][j].color = dropColor;
+            if (dropColor == RANDOM) {
+                board->drops[i][j].color = (color_t)(rand() % 6 + 1); // TODO change this 6 to macro
+                printf("board has random in [%d][%d]\n", i, j);
+            } else {
+                board->drops[i][j].color = dropColor;
+            }
 
             if (dropColor == BLANK) {
                 // Note: User color should also be blank in the start
