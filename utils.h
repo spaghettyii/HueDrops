@@ -35,4 +35,16 @@ char color2char (color_t c) {
     }
 }
 
+int color2index (color_t c) {
+    switch (c) {
+    case RED: return 0; break;
+    case BLUE: return 1; break;
+    case CYAN: return 2; break;
+    case GREEN: return 3; break;
+    case YELLOW: return 4; break;
+    case PURPLE: return 5; break;
+    default: return 6; break; // this should never happen
+    }
+}
+
 #endif

@@ -7,6 +7,7 @@
 
 #define MAXHEIGHT 16
 #define MAXWIDTH 16
+#define COLORS_NUM 6
 
 typedef struct drop {
     color_t color;
@@ -19,10 +20,13 @@ typedef struct board {
     short w, h;
     short startX, startY;
     int dropCount;
+    int colorCount[COLORS_NUM]; // color set
 
     // actual iterating data
     drop_t drops[MAXHEIGHT][MAXWIDTH]; // 2D array of drops
 } board_t;
+
+void printCounts(board_t *board);
 
 // Reads from boardfd and fills in board state to board
 // return -1 upon error
@@ -48,6 +52,10 @@ int parseBoard(FILE *boardf, board_t *board)
             &(board->startY));
 
     int dropCount = 0;
+    for (int i = 0; i < COLORS_NUM; i++) {
+        board->colorCount[i] = 0;
+    }
+
     // scanning full board
     for (int i = 0; i < board->h; i++) {
         if ((len = getline(&line, &n, boardf)) == -1) {
@@ -75,6 +83,7 @@ int parseBoard(FILE *boardf, board_t *board)
                 board->drops[i][j].dropType = EMPTY;
             } else {
                 board->drops[i][j].dropType = NORMAL;
+                board->colorCount[color2index(dropColor)]++;
                 dropCount++;
             }
 
@@ -89,6 +98,9 @@ int parseBoard(FILE *boardf, board_t *board)
     board->drops[board->startY][board->startX].dropType = NORMAL;
     dropCount++; // user drop doesn't get counted
     board->dropCount = dropCount;
+
+    printf("right after parseBoard\n");
+    printCounts(board);
 
     // TODO: set special drop types here
     // (LockX, LockY), (KeyX, KeyY), (ShuffleX, ShuffleY)
@@ -106,6 +118,13 @@ void printBoard(board_t *board)
             printf("%c", color2char(board->drops[i][j].color));
         }
         printf("\n");
+    }
+}
+
+void printCounts(board_t *board)
+{
+    for (color_t i = RED; i <= PURPLE; i++) {
+        printf("color %c count %d\n", color2char(i), board->colorCount[color2index(i)]);
     }
 }
 

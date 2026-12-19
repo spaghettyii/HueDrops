@@ -33,9 +33,6 @@ void initGame(gameState_t *game)
     game->moveNumber = 0;
     game->score = 0;
     game->targetColor = color2char((color_t)(rand() % COLORS_NUM + 1));
-    for (int i = 0; i < COLORS_NUM; i++) {
-        game->colorCount[i] = 0;
-    }
     return;
 }
 
@@ -98,12 +95,14 @@ void makeMove(color_t color, board_t *board, gameState_t *game)
     int newCount = 0;
     int totalNewCount = 0;
     while ((newCount = getNextControlledSet(color, board)) != 0) {
-        printf("newCount %d\n", newCount);
         totalNewCount += newCount;
     }
 
     // Update game stats
-    game->moveNumber++;
+    if (game->moveNumber != 0) { // don't need to do in first move of the game
+        board->colorCount[color2index(prevColor)] -= controlCount;
+    }
+    board->colorCount[color2index(color)] += controlCount;
 
     if (totalNewCount < 5) {
         game->score += totalNewCount * 100;
@@ -113,8 +112,7 @@ void makeMove(color_t color, board_t *board, gameState_t *game)
         game->score += totalNewCount * 500;
     }
 
-    game->colorCount[prevColor] -= controlCount;
-    game->colorCount[color] += controlCount + totalNewCount;
+    game->moveNumber++;
     return;
 }
 
@@ -124,7 +122,6 @@ void normalMode(board_t *board)
     initGame(&game);
 
     char targetColor = game.targetColor;
-    int targetColorIndex = ((int)char2color(targetColor)) - 1; // 0 ~ 5
     while (true) {
         printBoard(board);
         printf("What move do you play? (one of r, g, b, y, c, p)\n");
@@ -141,11 +138,11 @@ void normalMode(board_t *board)
         }
 
         // check for end conditions
-        if (game.colorCount[targetColorIndex] == board->dropCount) { // win!
+        if (board->colorCount[color2index(char2color(targetColor))] == board->dropCount) { // win!
             printf("You win!\n");
             break;
         }
-        if (game.moveNumber == MAXMOVES || game.colorCount[targetColorIndex] == 0) { // fail/impossible to win
+        if (game.moveNumber == MAXMOVES || board->colorCount[color2index(char2color(targetColor))] == 0) { // fail/impossible to win
             printf("You lose :(\n");
             break;
         }
