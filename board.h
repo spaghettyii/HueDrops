@@ -111,21 +111,25 @@ int parseBoard(FILE *boardf, board_t *board)
 // prints board out
 void printBoard(board_t *board)
 {
-    for (int i = 0; i < board->w; i++)
-    {
-        for (int j = 0; j < board->h; j++)
-        {
+    printf("%d, %d, (%d, %d)\n", board->w, board->h, board->startX, board->startY);
+    for (int i = 0; i < board->w; i++) {
+        for (int j = 0; j < board->h; j++) {
             printf("%c", color2char(board->drops[i][j].color));
         }
         printf("\n");
     }
+    printf("dropCount: %d\n", board->dropCount);
+    printCounts(board);
+    return;
 }
 
 void printCounts(board_t *board)
 {
+    printf("colorCount:\n");
     for (color_t i = RED; i <= PURPLE; i++) {
         printf("color %c count %d\n", color2char(i), board->colorCount[color2index(i)]);
     }
+    return;
 }
 
 #endif

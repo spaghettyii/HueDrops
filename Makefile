@@ -6,7 +6,7 @@ all: huedrops
 huedrops: huedrops.o
 	$(CC) $(CFLAGS) -o huedrops huedrops.o
 
-huedrops.o: board.h huedrops.h huedrops.c
+huedrops.o: board.h huedrops.h stack.h huedrops.c
 	$(CC) $(CFLAGS) -c huedrops.c
 
 board.o: utils.o board.h

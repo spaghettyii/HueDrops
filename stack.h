@@ -10,21 +10,46 @@
 typedef struct {
     color_t array[MAXMOVES];
     short top;
-} stack_t;
+} color_stack_t;
 
-color_t pop(stack_t *s)
+color_t pop(color_stack_t *s)
 {
-    if (top <= -1) // stack is empty
+    if (s->top <= -1) // stack is empty
         return BLANK;
-    return s->array[top--];
+    return s->array[s->top--];
 }
 
-int push(stack_t *s, color_t c)
+int push(color_stack_t *s, color_t c)
 {
-    if (top >= MAXMOVES) // stack is full
+    if (s->top >= MAXMOVES) // stack is full
         return -1; // failure
-    s->array[top++] = c;
+    s->array[s->top++] = c;
     return 0;
+}
+
+void printStack(color_stack_t *s)
+{
+    if (s->top <= -1) { // stack is empty
+        printf("printStack: stack is empty\n");
+        return;
+    }
+
+    printf("stack start:\n");
+    for (int i = s->top; i >= 0; i--) {
+        printf("%c\n", color2char(s->array[i]));
+    }
+    printf("end stack\n");
+    return;
+}
+
+// makes a deep copy of stack
+void copyStack(color_stack_t *in, color_stack_t *out)
+{
+    out->top = in->top;
+    for (int i = 0; i < MAXMOVES; i++) {
+        out->array[i] = in->array[i];
+    }
+    return;
 }
 
 #endif
