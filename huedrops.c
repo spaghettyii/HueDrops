@@ -1,7 +1,7 @@
-//a
+//
 // huedrops.c - Core logic that runs hue drops
 //
-// Interact with: huedrops -t <boardfile.lvl>
+// Interact with: huedrops -t <boardfile.lvl> -m <mode> -s <seed>
 // for now, game will just create an instance of board state from a file
 // and print out what the board looks like
 
@@ -152,13 +152,105 @@ void normalMode(board_t *board)
     return;
 }
 
+// only sets color and returns set amount
+int setControlledCopy(color_t color, board_t *inBoard, board_t *outBoard)
+{
+    short w = inBoard->w, h = inBoard->h;
+    int sum = 0;
+    for (int i = 0; i < h; i++) {
+        for (int j = 0; j < w; j++) {
+            outBoard->drops[i][j].controlled = inBoard->drops[i][j].controlled;
+            if (inBoard->drops[i][j].controlled) {
+                outBoard->drops[i][j].color = color;
+                sum++;
+            } else {
+                outBoard->drops[i][j].color = inBoard->drops[i][j].color;
+            }
+        }
+    }
+    return sum;
+}
+
+// returns max point
+// moveNum ranges from 0~MAXMOVES-1
+int computePrediction(board_t *boards, stack_t *moveStack, stack_t *bestStack, int moveNum)
+{
+    if (moveNum == MAXMOVES) {
+        return 0;
+    }
+
+    color_t prevColor = inBoard->drops[inBoard->startY][inBoard->startX].color;
+    int maxScore = 0;
+    for (color_t currMove = RED; currMove <= PURPLE; currMove++) {
+        if (currMove == prevColor) continue; // TODO: remove when shuffle implemented
+
+        push(moveStack, currMove);
+        int controlCount = setControlledCopy(currMove, boards[moveNum], boards[moveNum+1]);
+
+        // again, have to find a better way to get the next controlled set
+        int newCount = 0;
+        int totalNewCount = 0;
+        while ((newCount = getNextControlledSet(currMove, boards[moveNum+1])) != 0) {
+            totalNewCount += newCount;
+        }
+
+        // Update game stats
+        if (moveNum != 0) { // don't need to do in first move of the game
+            boards[moveNum+1]->colorCount[color2index(prevColor)] -= controlCount;
+        }
+        boards[moveNum+1]->colorCount[color2index(currMove)] += controlCount;
+
+        int score;
+        if (totalNewCount < 5) {
+            score = totalNewCount * 100;
+        } else if (totalNewCount < 10) {
+            score = totalNewCount * 200;
+        } else if (totalNewCount >= 10) {
+            score = totalNewCount * 500;
+        }
+
+        score += computePrediction(boards, moveStack, bestStack, moveNum+1);
+        if (score > maxScore) {
+            maxScore = score;
+        }
+
+        color_t topMove = pop(moveStack);
+        if (topMove != currMove) { // uhh what
+            fprintf(stderr, "uhh what\n");
+            exit(1);
+        }
+    }
+
+    return maxScore;
+}
+
 void computerMode(board_t *board)
 {
+    board_t boards[MAXMOVES]; // known value so we fuck it and ball
+
+    // HOLY terrible code
+    for (int i = 0; i < MAXMOVES; i++) { // initialize the boards
+        boards[i].w = board->w;
+        boards[i].h = board->h;
+        boards[i].startX = board->startX;
+        boards[i].startY = board->startY;
+        boards[i].dropCount = board->dropCount;
+        for (int j = 0; j < COLORS_NUM; j++) {
+            boards[i].colorCount[j] = board->colorCount[j];
+        }
+        for (int j = 0; j < board->h; j++) {
+            for (int k = 0; k < board->w; k++) {
+                boards[i].drops[j][k].dropType = board->drops[j][k].dropType;
+            }
+        }
+    }
+
     // how does a computer check for moves? Stack of moves?
     // Should be a recursive loop for every move number with early termination
     // I'm making a stack interface
     for (color_t currMove = RED; currMove <= PURPLE; currMove++) {
         // Do I make a copy of the board? thats kinda very expensive // I may need an undo move
+        // stack of moves, check if win or nah
     }
     (void)board;
     return;

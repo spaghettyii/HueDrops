@@ -7,7 +7,7 @@
 #define MAXMOVES 10
 #define DEFAULT_SEED 67
 
-typedef struct game {
+typedef struct game { // highkey useless
     int score;
     short moveNumber;
     char targetColor;
