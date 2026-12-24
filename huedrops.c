@@ -187,13 +187,20 @@ int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *
         return bonusPoints + 1000;
     }
 
+    printf("    computePrediction moveNum: %d\n", moveNum);
     color_t prevColor = boards[moveNum].drops[boards[moveNum].startY][boards[moveNum].startX].color;
+    printf("    prevColor: %c\n", color2char(prevColor));
     int maxScore = 0;
     for (color_t currMove = RED; currMove <= PURPLE; currMove++) {
         if (currMove == prevColor) continue; // TODO: remove when shuffle implemented
 
         push(moveStack, currMove);
+        printStack(moveStack);
         int controlCount = setControlledCopy(currMove, &(boards[moveNum]), &boards[moveNum+1]);
+        printf("currBoard:\n");
+        printBoard(&boards[moveNum]);
+        printf("nextBoard:\n");
+        printBoard(&boards[moveNum+1]);
 
         // again, have to find a better way to get the next controlled set
         int newCount = 0;
@@ -237,12 +244,12 @@ int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *
 
 void computerMode(board_t *board)
 {
-    board_t boards[MAXMOVES]; // known value so we fuck it and ball
+    board_t boards[MAXMOVES + 1]; // + 1 because we have 0 as initial and MAXMOVES amount of moves means getting to MAXMOVES index
 
     printf("initialization for computerMode\n");
     // HOLY terrible code
     // Maybe have a way to share the w, h, startX, startY fields instead of copying
-    for (int i = 0; i < MAXMOVES; i++) { // initialize the boards
+    for (int i = 0; i <= MAXMOVES; i++) { // initialize the boards
         boards[i].w = board->w;
         boards[i].h = board->h;
         boards[i].startX = board->startX;
@@ -257,12 +264,10 @@ void computerMode(board_t *board)
                 boards[i].drops[j][k].color = board->drops[j][k].color;
             }
         }
-
-        printf("board %d:\n", i); // TODO: delete once confirmed the initialization is correct
-        printBoard(&(boards[i]));
-    }
+    } // works don't worry about it
 
     color_stack_t moveStack, bestStack;
+    moveStack.top = 0;
     printf("calculating best move sequence on board:\n");
     printBoard(board);
     color_t targetColor = (color_t)(rand() % COLORS_NUM + 1);

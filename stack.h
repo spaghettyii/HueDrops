@@ -14,14 +14,14 @@ typedef struct {
 
 color_t pop(color_stack_t *s)
 {
-    if (s->top <= -1) // stack is empty
+    if (s->top <= 0) // stack is empty
         return BLANK;
     return s->array[s->top--];
 }
 
 int push(color_stack_t *s, color_t c)
 {
-    if (s->top >= MAXMOVES) // stack is full
+    if (s->top > MAXMOVES) // stack is full
         return -1; // failure
     s->array[s->top++] = c;
     return 0;
@@ -29,16 +29,16 @@ int push(color_stack_t *s, color_t c)
 
 void printStack(color_stack_t *s)
 {
-    if (s->top <= -1) { // stack is empty
+    if (s->top < -1) { // stack is empty
         printf("printStack: stack is empty\n");
         return;
     }
 
-    printf("stack start:\n");
-    for (int i = s->top; i >= 0; i--) {
+    printf("stack top:\n");
+    for (int i = s->top - 1; i >= 0; i--) {
         printf("%c\n", color2char(s->array[i]));
     }
-    printf("end stack\n");
+    printf("stack bottom\n");
     return;
 }
 
