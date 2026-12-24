@@ -171,36 +171,39 @@ int setControlledCopy(color_t color, board_t *inBoard, board_t *outBoard)
             }
         }
     }
+    for (color_t i = RED; i <= PURPLE; i++) {
+        outBoard->colorCount[color2index(i)] = inBoard->colorCount[color2index(i)];
+    }
     return sum;
 }
+
+int bestScore;
 
 // returns max point
 // moveNum ranges from 0~MAXMOVES-1
 // current board: boards[moveNum]
-int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *bestStack, color_t targetColor, int moveNum)
+void computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *bestStack, color_t targetColor, int moveNum, int currScore)
 {
     if (moveNum == MAXMOVES || boards[moveNum].colorCount[color2index(targetColor)] == 0) { // fail/impossible to win
-        return -10000000; // lose penalty
+        return;
     }
 
     if (boards[moveNum].colorCount[color2index(targetColor)] == boards[moveNum].dropCount) { // win!!
         // final score calculations
         int bonusPoints = (MAXMOVES - moveNum) * 100;
-        return bonusPoints + 1000;
+        currScore += bonusPoints + 1000;
+        if (currScore > bestScore) {
+            bestScore = currScore;
+            copyStack(moveStack, bestStack);
+        }
+        return;
     }
 
-    printf("    computePrediction moveNum: %d\n", moveNum);
     color_t prevColor = boards[moveNum].drops[boards[moveNum].startY][boards[moveNum].startX].color;
-    printf("    prevColor: %c\n", color2char(prevColor));
-    int maxScore = 0;
     for (color_t currMove = RED; currMove <= PURPLE; currMove++) {
         if (currMove == prevColor) continue; // TODO: remove when shuffle implemented
 
-        // printf("currBoard:\n");
-        // printBoard(&boards[moveNum]);
-
         push(moveStack, currMove);
-        // printStack(moveStack);
         int controlCount = setControlledCopy(currMove, &(boards[moveNum]), &boards[moveNum+1]);
 
         // again, have to find a better way to get the next controlled set
@@ -224,9 +227,6 @@ int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *
         }
         boards[moveNum+1].colorCount[color2index(currMove)] += controlCount;
 
-        // printf("nextBoard:\n");
-        // printBoard(&boards[moveNum+1]);
-
         int score = 0;
         if (totalNewCount < 5) {
             score = totalNewCount * 100;
@@ -236,13 +236,7 @@ int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *
             score = totalNewCount * 500;
         }
 
-        score += computePrediction(boards, moveStack, bestStack, targetColor, moveNum+1);
-        if (score > maxScore) {
-            maxScore = score;
-            copyStack(moveStack, bestStack);
-            printf("current max score: %d\nwith stack:\n", maxScore);
-            printStack(bestStack);
-        }
+        computePrediction(boards, moveStack, bestStack, targetColor, moveNum+1, score + currScore);
 
         // "undo" move
         color_t topMove = pop(moveStack);
@@ -257,12 +251,13 @@ int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *
         boards[moveNum+1].colorCount[color2index(currMove)] -= controlCount;
     }
 
-    return maxScore;
+    return;
 }
 
 void computerMode(board_t *board)
 {
     board_t boards[MAXMOVES + 1]; // + 1 because we have 0 as initial and MAXMOVES amount of moves means getting to MAXMOVES index
+    bestScore = 0;
 
     printf("initialization for computerMode\n");
     // HOLY terrible code
@@ -292,7 +287,7 @@ void computerMode(board_t *board)
     printBoard(board);
     color_t targetColor = (color_t)(rand() % COLORS_NUM + 1);
     printf("target color: %c\n", color2char(targetColor));
-    int bestScore = computePrediction(boards, &moveStack, &bestStack, targetColor, 0);
+    computePrediction(boards, &moveStack, &bestStack, targetColor, 0, 0);
     printf("best stack with score %d\n", bestScore);
     printStack(&bestStack);
     return;
