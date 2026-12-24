@@ -16,7 +16,7 @@ color_t pop(color_stack_t *s)
 {
     if (s->top <= 0) // stack is empty
         return BLANK;
-    return s->array[s->top--];
+    return s->array[--(s->top)];
 }
 
 int push(color_stack_t *s, color_t c)

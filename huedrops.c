@@ -141,6 +141,8 @@ void normalMode(board_t *board)
         // check for end conditions
         if (board->colorCount[color2index(char2color(targetColor))] == board->dropCount) { // win!
             printf("You win!\n");
+            int bonusPoints = (MAXMOVES - game.moveNumber) * 100;
+            game.score += bonusPoints + 1000;
             break;
         }
         if (game.moveNumber == MAXMOVES || board->colorCount[color2index(char2color(targetColor))] == 0) { // fail/impossible to win
@@ -194,13 +196,12 @@ int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *
     for (color_t currMove = RED; currMove <= PURPLE; currMove++) {
         if (currMove == prevColor) continue; // TODO: remove when shuffle implemented
 
+        // printf("currBoard:\n");
+        // printBoard(&boards[moveNum]);
+
         push(moveStack, currMove);
-        printStack(moveStack);
+        // printStack(moveStack);
         int controlCount = setControlledCopy(currMove, &(boards[moveNum]), &boards[moveNum+1]);
-        printf("currBoard:\n");
-        printBoard(&boards[moveNum]);
-        printf("nextBoard:\n");
-        printBoard(&boards[moveNum+1]);
 
         // again, have to find a better way to get the next controlled set
         int newCount = 0;
@@ -209,11 +210,22 @@ int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *
             totalNewCount += newCount;
         }
 
+        if (totalNewCount == 0) { // undo move and do next color as it did nothing
+            if (pop(moveStack) != currMove) {
+                fprintf(stderr, "popped move is not currMove\n");
+                exit(1);
+            }
+            continue;
+        }
+
         // Update game stats
         if (moveNum != 0) { // don't need to do in first move of the game
             boards[moveNum+1].colorCount[color2index(prevColor)] -= controlCount;
         }
         boards[moveNum+1].colorCount[color2index(currMove)] += controlCount;
+
+        // printf("nextBoard:\n");
+        // printBoard(&boards[moveNum+1]);
 
         int score = 0;
         if (totalNewCount < 5) {
@@ -232,11 +244,17 @@ int computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t *
             printStack(bestStack);
         }
 
+        // "undo" move
         color_t topMove = pop(moveStack);
         if (topMove != currMove) { // uhh what
-            fprintf(stderr, "uhh what\n");
+            fprintf(stderr, "popped move is not currMove\n");
             exit(1);
         }
+
+        if (moveNum != 0) {
+            boards[moveNum+1].colorCount[color2index(prevColor)] += controlCount;
+        }
+        boards[moveNum+1].colorCount[color2index(currMove)] -= controlCount;
     }
 
     return maxScore;
@@ -262,8 +280,10 @@ void computerMode(board_t *board)
             for (int k = 0; k < board->w; k++) {
                 boards[i].drops[j][k].dropType = board->drops[j][k].dropType;
                 boards[i].drops[j][k].color = board->drops[j][k].color;
+                boards[i].drops[j][k].controlled = false;
             }
         }
+        boards[i].drops[board->startY][board->startX].controlled = true;
     } // works don't worry about it
 
     color_stack_t moveStack, bestStack;
