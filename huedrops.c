@@ -87,7 +87,7 @@ int getNextControlledSet(color_t color, board_t *board)
 void makeMove(color_t color, board_t *board, gameState_t *game)
 {
     // set all current controlled to color
-    color_t prevColor = board->drops[board->startX][board->startY].color;
+    color_t prevColor = board->drops[board->startY][board->startX].color;
     int controlCount = setControlledColor(color, board);
     // calculate set of next controlled by:
     //  1. running BFS
