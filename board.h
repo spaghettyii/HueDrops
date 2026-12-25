@@ -4,9 +4,9 @@
 #include <stdio.h>
 
 #include "utils.h"
+#include "stack.h"
+#include "huedrops.h"
 
-#define MAXHEIGHT 16
-#define MAXWIDTH 16
 #define COLORS_NUM 6
 
 typedef struct drop {
@@ -21,6 +21,8 @@ typedef struct board {
     short startX, startY;
     int dropCount;
     int colorCount[COLORS_NUM]; // color set
+
+    drop_stack_t frontierStack;
 
     // actual iterating data
     drop_t drops[MAXHEIGHT][MAXWIDTH]; // 2D array of drops
@@ -98,6 +100,10 @@ int parseBoard(FILE *boardf, board_t *board)
     board->drops[board->startY][board->startX].dropType = NORMAL;
     dropCount++; // user drop doesn't get counted
     board->dropCount = dropCount;
+
+    board->frontierStack.top = 0;
+    drop_coord_t start = {board->startX, board->startY};
+    dropPush(&(board->frontierStack), start);
 
     printf("right after parseBoard\n");
     printCounts(board);

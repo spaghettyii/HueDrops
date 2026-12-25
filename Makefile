@@ -9,13 +9,13 @@ huedrops: huedrops.o
 huedrops.o: board.h huedrops.h stack.h huedrops.c
 	$(CC) $(CFLAGS) -c huedrops.c
 
-board.o: utils.o board.h
+board.o: utils.o board.h huedrops.h
 	$(CC) $(CFLAGS) -c board.h
 
 utils.o: utils.h
 	$(CC) $(CFLAGS) -c utils.h
 
-stack.o: stack.h utils.o huedrops.o
+stack.o: huedrops.h stack.h utils.o huedrops.o
 	$(CC) $(CFLAGS) -c stack.h
 
 .PHONY: clean

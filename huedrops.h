@@ -4,8 +4,10 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-#include "board.h"
+#include "utils.h" // color_t
 
+#define MAXHEIGHT 16
+#define MAXWIDTH 16
 #define MAXMOVES 10
 #define DEFAULT_SEED 67
 

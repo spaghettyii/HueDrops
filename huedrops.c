@@ -12,6 +12,7 @@
 #include <fcntl.h>  // open
 #include <string.h> // strerror
 #include <errno.h>  // errno
+#include <time.h>   // for benchmarking
 
 #include "huedrops.h"
 #include "board.h"
@@ -55,25 +56,77 @@ int setControlledColor(color_t color, board_t *board)
 // returns # of new things in set
 int getNextControlledSet(color_t color, board_t *board)
 {
-    int newCount = 0;
-    // Note: this traversal allows for left->right + up->down grouping in one go
-    //       but doesn't allow for other way grouping in one go, forcing this algorithm
-    //       to run multiple times until newCount = 0;
-    for (int i = 0; i < board->h; i++) {
-        for (int j = 0; j < board->w; j++) {
-            if (board->drops[i][j].color == color           // equal color
-             && !(board->drops[i][j].controlled)            // not controlled
-             && (((j != 0) && board->drops[i][j-1].controlled)           // left
-              || ((j != board->w - 1) && board->drops[i][j+1].controlled) // right
-              || ((i != 0) && board->drops[i-1][j].controlled)           // up
-              || ((i != board->h - 1) && board->drops[i+1][j].controlled))) // down
-            {
-                // add this jawn to the control set
-                board->drops[i][j].controlled = true;
-                newCount++;
+    int totalNewCount = 0;
+    int newCount;
+    do {
+        newCount = 0;
+        // Note: this traversal allows for left->right + up->down grouping in one go
+        //       but doesn't allow for other way grouping in one go, forcing this algorithm
+        //       to run multiple times until newCount = 0;
+        for (int i = 0; i < board->h; i++) {
+            for (int j = 0; j < board->w; j++) {
+                if (board->drops[i][j].color == color           // equal color
+                 && !(board->drops[i][j].controlled)            // not controlled
+                 && (((j != 0) && board->drops[i][j-1].controlled)           // left
+                  || ((j != board->w - 1) && board->drops[i][j+1].controlled) // right
+                  || ((i != 0) && board->drops[i-1][j].controlled)           // up
+                  || ((i != board->h - 1) && board->drops[i+1][j].controlled))) // down
+                {
+                    // add this jawn to the control set
+                    board->drops[i][j].controlled = true;
+                    newCount++;
+                }
             }
         }
+        totalNewCount += newCount;
+    } while (newCount != 0);
+
+    return totalNewCount;
+}
+
+int getNextControlledSetBetter(color_t color, board_t *board)
+{
+    drop_stack_t *frontierStack = &(board->frontierStack);
+
+    drop_stack_t newFrontierStack;
+    newFrontierStack.top = 0;
+    int newCount = 0;
+
+    const int dx[] = {-1, 0, 1, 0};
+    const int dy[] = {0, -1, 0, 1};
+
+    while (dropGetSize(frontierStack) > 0) { // getting new frontier
+        drop_coord_t currDrop = dropPop(frontierStack);
+        int x = currDrop.x, y = currDrop.y;
+        bool surrounded = true;
+
+        for (int i= 0; i < 4; i++) {
+            int nx = x + dx[i];
+            int ny = y + dy[i];
+
+            if (nx < 0 || nx >= board->w || ny < 0 || ny >= board->h) {
+                continue;
+            }
+
+            drop_t *neighbor = &board->drops[ny][nx];
+
+            if (!neighbor->controlled) {
+                if (neighbor->color == color) {
+                    neighbor->controlled = true;
+                    drop_coord_t coord = {nx, ny};
+                    dropPush(frontierStack, coord);
+                    newCount++;
+                } else {
+                    surrounded = false;
+                }
+            }
+        }
+
+        if (!surrounded) {
+            dropPush(&newFrontierStack, currDrop);
+        }
     }
+    board->frontierStack = newFrontierStack; // copy ts over
 
     return newCount;
 }
@@ -86,18 +139,9 @@ int getNextControlledSet(color_t color, board_t *board)
 //
 void makeMove(color_t color, board_t *board, gameState_t *game)
 {
-    // set all current controlled to color
     color_t prevColor = board->drops[board->startY][board->startX].color;
     int controlCount = setControlledColor(color, board);
-    // calculate set of next controlled by:
-    //  1. running BFS
-    //  2. doing a frontier calcualtion algorithm
-    //  3. smth else idk
-    int newCount = 0;
-    int totalNewCount = 0;
-    while ((newCount = getNextControlledSet(color, board)) != 0) {
-        totalNewCount += newCount;
-    }
+    int newCount = getNextControlledSetBetter(color, board);
 
     // Update game stats
     if (game->moveNumber != 0) { // don't need to do in first move of the game
@@ -105,12 +149,12 @@ void makeMove(color_t color, board_t *board, gameState_t *game)
     }
     board->colorCount[color2index(color)] += controlCount;
 
-    if (totalNewCount < 5) {
-        game->score += totalNewCount * 100;
-    } else if (totalNewCount < 10) {
-        game->score += totalNewCount * 200;
-    } else if (totalNewCount >= 10) {
-        game->score += totalNewCount * 500;
+    if (newCount < 5) {
+        game->score += newCount * 100;
+    } else if (newCount < 10) {
+        game->score += newCount * 200;
+    } else if (newCount >= 10) {
+        game->score += newCount * 500;
     }
 
     game->moveNumber++;
@@ -194,7 +238,7 @@ void computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t 
         currScore += bonusPoints + 1000;
         if (currScore > bestScore) {
             bestScore = currScore;
-            copyStack(moveStack, bestStack);
+            copyColorStack(moveStack, bestStack);
         }
         return;
     }
@@ -203,18 +247,12 @@ void computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t 
     for (color_t currMove = RED; currMove <= PURPLE; currMove++) {
         if (currMove == prevColor) continue; // TODO: remove when shuffle implemented
 
-        push(moveStack, currMove);
+        colorPush(moveStack, currMove);
         int controlCount = setControlledCopy(currMove, &(boards[moveNum]), &boards[moveNum+1]);
-
-        // again, have to find a better way to get the next controlled set
-        int newCount = 0;
-        int totalNewCount = 0;
-        while ((newCount = getNextControlledSet(currMove, &(boards[moveNum+1]))) != 0) {
-            totalNewCount += newCount;
-        }
+        int totalNewCount = getNextControlledSetBetter(currMove, &(boards[moveNum+1]));
 
         if (totalNewCount == 0) { // undo move and do next color as it did nothing
-            if (pop(moveStack) != currMove) {
+            if (colorPop(moveStack) != currMove) {
                 fprintf(stderr, "popped move is not currMove\n");
                 exit(1);
             }
@@ -239,7 +277,7 @@ void computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t 
         computePrediction(boards, moveStack, bestStack, targetColor, moveNum+1, score + currScore);
 
         // "undo" move
-        color_t topMove = pop(moveStack);
+        color_t topMove = colorPop(moveStack);
         if (topMove != currMove) { // uhh what
             fprintf(stderr, "popped move is not currMove\n");
             exit(1);
@@ -259,7 +297,6 @@ void computerMode(board_t *board)
     board_t boards[MAXMOVES + 1]; // + 1 because we have 0 as initial and MAXMOVES amount of moves means getting to MAXMOVES index
     bestScore = 0;
 
-    printf("initialization for computerMode\n");
     // honestly, considering there's only so many moves at a time, this is not bad
     // Pre-initialization O(MAXMVOES * (COLORS_NUM + h * w))
     for (int i = 0; i <= MAXMOVES; i++) { // initialize the boards
@@ -281,15 +318,18 @@ void computerMode(board_t *board)
         boards[i].drops[board->startY][board->startX].controlled = true;
     } // works don't worry about it
 
+    // printf("calculating best move sequence on board:\n");
+    // printBoard(board);
+
+    color_t targetColor = getRandColor();
+    // printf("target color: %c\n", color2char(targetColor));
+
     color_stack_t moveStack, bestStack;
     moveStack.top = 0;
-    printf("calculating best move sequence on board:\n");
-    printBoard(board);
-    color_t targetColor = getRandColor();
-    printf("target color: %c\n", color2char(targetColor));
     computePrediction(boards, &moveStack, &bestStack, targetColor, 0, 0);
-    printf("best stack with score %d\n", bestScore);
-    printStack(&bestStack);
+    // printf("best stack with score %d\n", bestScore);
+    // printColorStack(&bestStack);
+
     return;
 }
 
@@ -308,7 +348,7 @@ int main(int argc, char **argv)
             break;
         case 'm':
             mode = strtol(optarg, NULL, 10);
-            if (mode != 1 && mode != 2) {
+            if (mode != 1 && mode != 2 && mode != 3) {
                 usage();
                 return 0;
             }
@@ -339,7 +379,20 @@ int main(int argc, char **argv)
     if (mode == 1) {
         normalMode(&board);
     } else if (mode == 2) {
+        struct timespec start, end;
+        const int iterations = 100000;
         computerMode(&board);
+
+        clock_gettime(CLOCK_MONOTONIC, &start);
+        for (int i = 0; i < iterations; i++) {
+            computerMode(&board);
+        }
+        clock_gettime(CLOCK_MONOTONIC, &end);
+
+        double elapsed_ns = (end.tv_sec - start.tv_sec) * 1e9 + (end.tv_nsec - start.tv_nsec);
+        printf("Average time: %.6f ms\n", (elapsed_ns / iterations) / 1.e6);
+    } else if (mode == 3) {
+        //benchmarkMode(&board);
     }
 
     fclose(boardf);
