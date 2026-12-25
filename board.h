@@ -132,4 +132,9 @@ void printCounts(board_t *board)
     return;
 }
 
+color_t getRandColor(void)
+{
+    return (color_t)(rand() % COLORS_NUM + 1);
+}
+
 #endif

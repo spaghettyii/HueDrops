@@ -8,7 +8,7 @@ Development Steps (Table of Contents):
 3. Implement game so I can play manually first
 4. Implement brute force approach (nvm)
 4b.Implement DP approach first // brute force is legit harder
-5. See if it works on small cases
+5. See if it works on small cases // yayy works
 6. Special Drops
 7. Take a level from the game and try solving using DP approach
 
@@ -28,3 +28,10 @@ Development Steps (Table of Contents):
     a) Making sure game terminate when I win
         a.i) Checking if all the values in the color set contains target color
     b) Make sure when the board parsing happens, the color count is set in the start
+
+5. Making special drops + better representation of making moves.
+    a) Current implementation has worst case O(kWH) per move where k is the
+       length of the longest vein of new drops being added.
+    b) Next implementation will have a stack of drops being added so it
+       becomes a frontier and the makeMove will only have to scan the stack
+       to get the next frontier

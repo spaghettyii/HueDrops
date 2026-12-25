@@ -33,7 +33,7 @@ void initGame(gameState_t *game)
 {
     game->moveNumber = 0;
     game->score = 0;
-    game->targetColor = color2char((color_t)(rand() % COLORS_NUM + 1));
+    game->targetColor = getRandColor();
     return;
 }
 
@@ -122,11 +122,11 @@ void normalMode(board_t *board)
     gameState_t game;
     initGame(&game);
 
-    char targetColor = game.targetColor;
+    color_t targetColor = game.targetColor;
     while (true) {
         printBoard(board);
         printf("What move do you play? (one of r, g, b, y, c, p)\n");
-        printf("Target: %c\n", targetColor);
+        printf("Target: %c\n", color2char(targetColor));
         printf("Move %d: ", game.moveNumber + 1);
 
         char input;
@@ -139,13 +139,13 @@ void normalMode(board_t *board)
         }
 
         // check for end conditions
-        if (board->colorCount[color2index(char2color(targetColor))] == board->dropCount) { // win!
+        if (board->colorCount[color2index(targetColor)] == board->dropCount) { // win!
             printf("You win!\n");
             int bonusPoints = (MAXMOVES - game.moveNumber) * 100;
             game.score += bonusPoints + 1000;
             break;
         }
-        if (game.moveNumber == MAXMOVES || board->colorCount[color2index(char2color(targetColor))] == 0) { // fail/impossible to win
+        if (game.moveNumber == MAXMOVES || board->colorCount[color2index(targetColor)] == 0) { // fail/impossible to win
             printf("You lose :(\n");
             break;
         }
@@ -260,8 +260,8 @@ void computerMode(board_t *board)
     bestScore = 0;
 
     printf("initialization for computerMode\n");
-    // HOLY terrible code
-    // Maybe have a way to share the w, h, startX, startY fields instead of copying
+    // honestly, considering there's only so many moves at a time, this is not bad
+    // Pre-initialization O(MAXMVOES * (COLORS_NUM + h * w))
     for (int i = 0; i <= MAXMOVES; i++) { // initialize the boards
         boards[i].w = board->w;
         boards[i].h = board->h;
@@ -285,7 +285,7 @@ void computerMode(board_t *board)
     moveStack.top = 0;
     printf("calculating best move sequence on board:\n");
     printBoard(board);
-    color_t targetColor = (color_t)(rand() % COLORS_NUM + 1);
+    color_t targetColor = getRandColor();
     printf("target color: %c\n", color2char(targetColor));
     computePrediction(boards, &moveStack, &bestStack, targetColor, 0, 0);
     printf("best stack with score %d\n", bestScore);
