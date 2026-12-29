@@ -7,8 +7,6 @@
 #include "stack.h"
 #include "huedrops.h"
 
-#define COLORS_NUM 6
-
 typedef struct drop {
     color_t color;
     dropType_t dropType;
@@ -28,7 +26,14 @@ typedef struct board {
     drop_t drops[MAXHEIGHT][MAXWIDTH]; // 2D array of drops
 } board_t;
 
-void printCounts(board_t *board);
+void printCounts(board_t *board)
+{
+    printf("colorCount:\n");
+    for (color_t i = RED; i <= PURPLE; i++) {
+        printf("color %c count %d\n", color2char(i), board->colorCount[color2index(i)]);
+    }
+    return;
+}
 
 // Reads from boardfd and fills in board state to board
 // return -1 upon error
@@ -74,7 +79,7 @@ int parseBoard(FILE *boardf, board_t *board)
         for (int j = 0; j < board->w; j++) {
             color_t dropColor = char2color(line[j]);
             if (dropColor == RANDOM) {
-                board->drops[i][j].color = (color_t)(rand() % COLORS_NUM + 1);
+                board->drops[i][j].color = getRandColor();
                 printf("board has random in [%d][%d]\n", i, j);
             } else {
                 board->drops[i][j].color = dropColor;
@@ -109,7 +114,13 @@ int parseBoard(FILE *boardf, board_t *board)
     printCounts(board);
 
     // TODO: set special drop types here
-    // (LockX, LockY), (KeyX, KeyY), (ShuffleX, ShuffleY)
+    short shuffleX, shuffleY;
+    do {
+        shuffleX = rand() % board->w;
+        shuffleY = rand() % board->h;
+    } while ((shuffleX == board->startX && shuffleY == board->startY)
+           || board->drops[shuffleY][shuffleX].dropType != NORMAL);
+    board->drops[shuffleY][shuffleX].dropType = SHUFFLE;
 
     return 0;
 }
@@ -129,18 +140,5 @@ void printBoard(board_t *board)
     return;
 }
 
-void printCounts(board_t *board)
-{
-    printf("colorCount:\n");
-    for (color_t i = RED; i <= PURPLE; i++) {
-        printf("color %c count %d\n", color2char(i), board->colorCount[color2index(i)]);
-    }
-    return;
-}
-
-color_t getRandColor(void)
-{
-    return (color_t)(rand() % COLORS_NUM + 1);
-}
 
 #endif

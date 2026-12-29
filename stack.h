@@ -67,7 +67,7 @@ void printDropStack(drop_stack_t *t)
 void copyDropStack(drop_stack_t *in, drop_stack_t *out)
 {
     out->top = in->top;
-    for (int i = 0; i < MAXWIDTH * MAXHEIGHT; i++) {
+    for (int i = 0; i < out->top; i++) {
         out->array[i] = in->array[i];
     }
     return;

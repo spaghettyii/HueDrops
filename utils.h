@@ -3,6 +3,17 @@
 
 #include <stdio.h>
 
+#define COLORS_NUM 6
+
+// binary masks for special drops collected in make move
+// sample use:
+//  smask_t special = SPECIAL_EMPTY;
+//  makeMove(move, board, game, &special);
+//
+//  if (special & SPECIAL_SHUFFLE)
+//      shuffle(board);
+typedef enum {SPECIAL_EMPTY=0U, SPECIAL_SHUFFLE=1U, SPECIAL_KEY=2U, SPECIAL_LOCK=4U} smask_t;
+
 // RANDOM used when parsing board
 typedef enum {BLANK=0, RED=1, BLUE=2, CYAN=3, GREEN=4, YELLOW=5, PURPLE=6, RANDOM=7} color_t;
 typedef enum {EMPTY, NORMAL, LOCK, KEY, SHUFFLE} dropType_t;
@@ -45,6 +56,11 @@ int color2index (color_t c) {
     case PURPLE: return 5; break;
     default: return 6; break; // this should never happen
     }
+}
+
+color_t getRandColor(void)
+{
+    return (color_t)(rand() % COLORS_NUM + 1);
 }
 
 #endif

@@ -11,7 +11,8 @@ Development Steps (Table of Contents):
 5. See if it works on small cases // yayy works
 6. Special Drops
 7. Take a level from the game and try solving using DP approach
-
+8. Making the game render with SDL
+9. Post it on itch.io and on my personal website
 
 2. Representation of Game State/Rules
     a) Board state (no special drops)
@@ -32,6 +33,7 @@ Development Steps (Table of Contents):
 5. Making special drops + better representation of making moves.
     a) Current implementation has worst case O(kWH) per move where k is the
        length of the longest vein of new drops being added.
-    b) Next implementation will have a stack of drops being added so it
+    b) DONE! Next implementation will have a stack of drops being added so it
        becomes a frontier and the makeMove will only have to scan the stack
        to get the next frontier
+
