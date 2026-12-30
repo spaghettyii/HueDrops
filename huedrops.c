@@ -34,12 +34,15 @@ void initGame(gameState_t *game)
 {
     game->moveNumber = 0;
     game->score = 0;
-    game->targetColor = BLUE;
+    if (TARGET_COLOR == RANDOM) {
+        game->targetColor = getRandColor();
+    } else {
+        game->targetColor = TARGET_COLOR;
+    }
     return;
 }
 
 // TODO - add support for other special drops
-/*
 void shuffle(board_t *board)
 {
    int controlled[COLORS_NUM] = {0};
@@ -66,7 +69,7 @@ void shuffle(board_t *board)
        }
    }
    return;
-}*/
+}
 
 // O(WH) checking every value
 int setControlledColor(color_t color, board_t *board)
@@ -114,7 +117,7 @@ int getNextControlledSet(color_t color, board_t *board)
     return totalNewCount;
 }
 
-int getNextControlledSetBetter(color_t color, board_t *board/*, smask_t *special*/)
+int getNextControlledSetBetter(color_t color, board_t *board, smask_t *special)
 {
     drop_stack_t *frontierStack = &(board->frontierStack);
 
@@ -146,12 +149,11 @@ int getNextControlledSetBetter(color_t color, board_t *board/*, smask_t *special
                     drop_coord_t coord = {nx, ny};
                     dropPush(frontierStack, coord);
                     newCount++;
-                    /*
                     if (neighbor->dropType == SHUFFLE) {
                         *special |= SPECIAL_SHUFFLE;
                     } else if (neighbor->dropType == KEY) {
                         *special |= SPECIAL_KEY;
-                    }*/
+                    }
                 } else {
                     surrounded = false;
                 }
@@ -174,11 +176,11 @@ int getNextControlledSetBetter(color_t color, board_t *board/*, smask_t *special
 // @param[out] game - game state after move
 // @param[out] special - mask of which special drops got collected
 //
-void makeMove(color_t color, board_t *board, gameState_t *game/*, smask_t *special*/)
+void makeMove(color_t color, board_t *board, gameState_t *game, smask_t *special)
 {
     color_t prevColor = board->drops[board->startY][board->startX].color;
     int controlCount = setControlledColor(color, board);
-    int newCount = getNextControlledSetBetter(color, board/*, special*/);
+    int newCount = getNextControlledSetBetter(color, board, special);
 
     // Update game stats
     if (game->moveNumber != 0) { // don't need to do in first move of the game
@@ -215,9 +217,9 @@ void normalMode(board_t *board)
 
         // make move
         color_t move = char2color(input);
-        //smask_t special = SPECIAL_EMPTY;
+        smask_t special = SPECIAL_EMPTY;
         if (move != BLANK && move != RANDOM) {
-            makeMove(move, board, &game/*, &special*/);
+            makeMove(move, board, &game, &special);
         }
 
         // check for end conditions
@@ -233,10 +235,9 @@ void normalMode(board_t *board)
         }
 
         // check for special conditions
-        /*
         if (special & SPECIAL_SHUFFLE) {
             shuffle(board);
-        }*/
+        }
     }
 
     printf("Final score is: %d\n", game.score);
@@ -290,12 +291,11 @@ void computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t 
 
     color_t prevColor = boards[moveNum].drops[boards[moveNum].startY][boards[moveNum].startX].color;
     for (color_t currMove = RED; currMove <= PURPLE; currMove++) {
-        if (currMove == prevColor) continue; // TODO: remove when shuffle implemented
         colorPush(moveStack, currMove);
-        //smask_t special; // TODO: add support here
+        smask_t special; // TODO: add support here
         int controlCount = setControlledCopy(currMove, &(boards[moveNum]), &boards[moveNum+1]);
         // int totalNewCount = getNextControlledSet(currMove, &(boards[moveNum+1]));
-        int totalNewCount = getNextControlledSetBetter(currMove, &(boards[moveNum+1])/*, &special*/);
+        int totalNewCount = getNextControlledSetBetter(currMove, &(boards[moveNum+1]), &special);
 
         if (totalNewCount == 0) { // undo move and do next color as this move did nothing
             if (colorPop(moveStack) != currMove) {
@@ -321,10 +321,9 @@ void computePrediction(board_t *boards, color_stack_t *moveStack, color_stack_t 
         }
 
         // Special Drops
-        /*
         if (special & SPECIAL_SHUFFLE) {
             shuffle(&(boards[moveNum+1]));
-        }*/
+        }
 
         computePrediction(boards, moveStack, bestStack, targetColor, moveNum+1, score + currScore);
 
@@ -374,7 +373,10 @@ void computerMode(board_t *board)
     // printf("calculating best move sequence on board:\n");
     // printBoard(board);
 
-    color_t targetColor = BLUE;
+    color_t targetColor = TARGET_COLOR;
+    if (TARGET_COLOR == RANDOM) {
+        targetColor = getRandColor();
+    }
     // printf("target color: %c\n", color2char(targetColor));
 
     color_stack_t moveStack, bestStack;
