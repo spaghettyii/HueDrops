@@ -11,7 +11,9 @@ Development Steps (Table of Contents):
 5. See if it works on small cases // yayy works
 6. Special Drops
 7. Take a level from the game and try solving using DP approach
+    - // uhh what other way is there to do this...
 8. Making the game render with SDL
+    - on it right neow
 9. Post it on itch.io and on my personal website
 
 2. Representation of Game State/Rules
@@ -37,3 +39,11 @@ Development Steps (Table of Contents):
        becomes a frontier and the makeMove will only have to scan the stack
        to get the next frontier
 
+8. Using SDL to make the game render
+    a) Make the window + renderer
+    b) Make a box/grid that will house the drops
+    c) Draw a circle that represents a drop
+    d) Draw the 6 different drops
+    e) Draw the special drop type
+    f) Make pipeline that draws the state of a board per move
+    g) I need a translation layer from a .lvl board info to box/grid state
