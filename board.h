@@ -17,6 +17,7 @@ typedef struct board {
     // metadata
     short w, h;
     short startX, startY;
+    short lockX, lockY;
     int dropCount;
     int colorCount[COLORS_NUM]; // color set
 
@@ -121,6 +122,26 @@ int parseBoard(FILE *boardf, board_t *board)
     } while ((shuffleX == board->startX && shuffleY == board->startY)
            || board->drops[shuffleY][shuffleX].dropType != NORMAL);
     board->drops[shuffleY][shuffleX].dropType = SHUFFLE;
+
+    short keyX, keyY;
+    do {
+        keyX = rand() % board->w;
+        keyY = rand() % board->h;
+    } while ((keyX == board->startX && keyY == board->startY)
+           || board->drops[keyY][keyX].dropType != NORMAL);
+    board->drops[keyY][keyX].dropType = KEY;
+
+    short lockX, lockY;
+    do {
+        lockX = rand() % board->w;
+        lockY = rand() % board->h;
+    } while ((lockX == board->startX && lockY == board->startY)
+           || board->drops[lockY][lockX].dropType != NORMAL);
+    board->drops[lockY][lockX].dropType = LOCK;
+    board->lockX = lockX;
+    board->lockY = lockY;
+
+    printf("lock is (%d, %d), key is (%d, %d)\n", lockX, lockY, keyX, keyY);
 
     return 0;
 }

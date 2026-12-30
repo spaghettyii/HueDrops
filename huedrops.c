@@ -87,6 +87,7 @@ int setControlledColor(color_t color, board_t *board)
 }
 
 // returns # of new things in set
+// TODO: Needs update for special types
 int getNextControlledSet(color_t color, board_t *board)
 {
     int totalNewCount = 0;
@@ -144,7 +145,7 @@ int getNextControlledSetBetter(color_t color, board_t *board, smask_t *special)
             drop_t *neighbor = &board->drops[ny][nx];
 
             if (!neighbor->controlled) {
-                if (neighbor->color == color) { // these are the new ones
+                if (neighbor->color == color && neighbor->dropType != LOCK) { // these are the new ones
                     neighbor->controlled = true;
                     drop_coord_t coord = {nx, ny};
                     dropPush(frontierStack, coord);
@@ -167,6 +168,13 @@ int getNextControlledSetBetter(color_t color, board_t *board, smask_t *special)
     board->frontierStack = newFrontierStack; // copy ts over
 
     return newCount;
+}
+
+// literally just unlock the thing so it's visible next round
+void unlock(board_t *board)
+{
+    board->drops[board->lockY][board->lockX].dropType = NORMAL;
+    return;
 }
 
 // makeMove - Calculates resulting state from a move from initial state
@@ -237,6 +245,9 @@ void normalMode(board_t *board)
         // check for special conditions
         if (special & SPECIAL_SHUFFLE) {
             shuffle(board);
+        }
+        if (special & SPECIAL_KEY) {
+            unlock(board);
         }
     }
 
@@ -355,6 +366,8 @@ void computerMode(board_t *board)
         boards[i].h = board->h;
         boards[i].startX = board->startX;
         boards[i].startY = board->startY;
+        boards[i].lockX = board->lockX;
+        boards[i].lockY = board->lockY;
         boards[i].dropCount = board->dropCount; // should be initializing correctly
         for (int j = 0; j < COLORS_NUM; j++) {
             boards[i].colorCount[j] = board->colorCount[j];

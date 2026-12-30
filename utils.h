@@ -12,7 +12,7 @@
 //
 //  if (special & SPECIAL_SHUFFLE)
 //      shuffle(board);
-typedef enum {SPECIAL_EMPTY=0U, SPECIAL_SHUFFLE=1U, SPECIAL_KEY=2U, SPECIAL_LOCK=4U} smask_t;
+typedef enum {SPECIAL_EMPTY=0U, SPECIAL_SHUFFLE=1U, SPECIAL_KEY=2U} smask_t;
 
 // RANDOM used when parsing board
 typedef enum {BLANK=0, RED=1, BLUE=2, CYAN=3, GREEN=4, YELLOW=5, PURPLE=6, RANDOM=7} color_t;
