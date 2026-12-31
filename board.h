@@ -13,6 +13,7 @@ typedef struct drop {
     bool controlled;
 } drop_t;
 
+// this kinda massive
 typedef struct board {
     // metadata
     short w, h;
@@ -42,7 +43,7 @@ void printCounts(board_t *board)
 // Things that need to be parsed:
 //  int width, height
 //  User (x, y) drop
-//  board (x, y) values (currently not randomized)
+//  board (x, y) values (can be randomized with 'l')
 int parseBoard(FILE *boardf, board_t *board)
 {
     char *line = NULL;
@@ -80,11 +81,9 @@ int parseBoard(FILE *boardf, board_t *board)
         for (int j = 0; j < board->w; j++) {
             color_t dropColor = char2color(line[j]);
             if (dropColor == RANDOM) {
-                board->drops[i][j].color = getRandColor();
-                printf("board has random in [%d][%d]\n", i, j);
-            } else {
-                board->drops[i][j].color = dropColor;
+                dropColor = getRandColor();
             }
+            board->drops[i][j].color = dropColor;
 
             if (dropColor == BLANK) {
                 // Note: User color should also be blank in the start

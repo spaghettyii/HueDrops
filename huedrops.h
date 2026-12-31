@@ -8,7 +8,7 @@
 
 #define MAXHEIGHT 16
 #define MAXWIDTH 16
-#define MAXMOVES 10
+#define MAXMOVES 25
 #define DEFAULT_SEED 67
 
 #define TARGET_COLOR BLUE

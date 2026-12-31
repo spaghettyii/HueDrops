@@ -1,0 +1,46 @@
+//
+// app_requirements.txt - Lists dev. requirements for huedrops app
+//
+
+Things I need for the app to work like a game
+ 1. Rendering the game
+    1a) Background for the game (could be an image)
+    1b) Font?
+ 2. Taking in inputs for the game and rendering, things to render:
+    2a) Drops (includes special drops)
+    2b) Box where drops will be in
+    2c) Moves option
+    2d) Highlight logic for the selected move
+    2e) Updating the move (make an animation for the conversion)?
+        - Would be cool to see it propagate based on BFS
+    2f) Points printing
+ 3. Different screens
+    3a) Menu screen
+        - Game mode selection (could just be left right arrows)
+        - Game start
+        - Game quit
+    3b) Game screen (technically should be 1. & 2.)
+        - Pause button (could be by arrows)
+    3c) Pause screen
+        - Pause text
+        - Continue button
+        - Restart button (possibly)
+        - Main menu button
+        - Quit game button
+    3d) Lose screen
+        - Lose text
+        - Restart button (possibly)
+        - Main menu button
+        - Quit game button
+    3e) Win screen
+        - Win text
+        - Restart button (possibly)
+        - Main menu button
+        - Quit game button
+    3f) Computer solve screen // should only be done if animations for moves
+        - Rate in which it solves
+        - Shows all animations
+        - Pause button
+ 4. Changing screens logic
+    - This witewawy a small state machine
+        - literally not that hard bro
